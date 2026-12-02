@@ -1,4 +1,4 @@
-## Can We Predict the Winner of a Professional League of Legends Match at 20 Minutes?
+# Can We Predict the Winner of a Professional League of Legends Match at 20 Minutes?
 
 **Author:** Leadon Liao  
 **Course:** DSC 80, University of California San Diego  
@@ -69,45 +69,39 @@ We split the dataset into training and testing sets using match IDs as groups. T
 
 ## Baseline Model
 
-Our baseline model is a Logistic Regression classifier.
+Our baseline model is a Support Vector Machine (SVM) classifier with an RBF kernel.
 
-We used 12 quantitative features describing each team's resources and performance at 20 minutes. These features include gold, experience, creep score, their corresponding opponent statistics and differences, as well as kills, assists, and deaths.
+We used six quantitative features available at the 20-minute mark: gold difference, XP difference, CS difference, kills, assists, and deaths. We standardized the features using `StandardScaler` within a scikit-learn Pipeline.
 
-We standardized the quantitative features using `StandardScaler` within a scikit-learn Pipeline. Since all selected predictors were quantitative, no categorical encoding was necessary.
+We used an 80/20 grouped train/test split based on game IDs to prevent the two teams from the same match from appearing in both sets. We also used grouped five-fold cross-validation to tune the SVM's hyperparameters.
 
-We evaluated the model on a held-out test set separated by match ID.
+The baseline model achieved the following results on the held-out test set:
 
-The baseline model achieved the following results:
+- **Accuracy:** 79.87%
+- **Precision:** 80.00%
+- **Recall:** 79.65%
+- **F1-score:** 79.83%
 
-- **Accuracy:** 79.92%
-- **Precision:** 79.96%
-- **Recall:** 79.87%
-- **F1-score:** 79.91%
-
-The dataset is balanced between wins and losses, meaning that a classifier always predicting the majority class would achieve approximately 50% accuracy. Our baseline model performs substantially better than this benchmark, demonstrating that 20-minute team statistics contain useful information for predicting eventual match outcomes.
+These results show that a relatively small set of economic and combat statistics can provide useful information for predicting match outcomes at the 20-minute mark.
 
 ## Final Model
 
-Our final model uses a Support Vector Machine (SVM) with an RBF kernel.
+Our final model uses a Support Vector Machine (SVM) with an RBF kernel. We selected SVM because its RBF kernel can capture nonlinear relationships between gameplay statistics and match outcomes.
 
-We selected SVM because its RBF kernel can capture nonlinear relationships between gameplay statistics and match outcomes. This allows the model to learn more complex decision boundaries than a standard linear classifier.
+We used nine original features from the 20-minute data: gold difference, XP difference, CS difference, kills, assists, deaths, opponent kills, opponent assists, and opponent deaths. We also engineered three additional features: team KDA, opponent KDA, and KDA advantage. These features measure each team's kill-and-assist performance relative to deaths and compare the two teams' performance. This gave us 12 features in total.
 
-We used `GridSearchCV` with grouped five-fold cross-validation to tune the model's hyperparameters. We tested multiple values of the regularization parameter C and gamma, selecting the combination that achieved the highest cross-validation accuracy.
+We implemented feature engineering, standardization, and model training within a single scikit-learn Pipeline. `StandardScaler` was used to standardize the numerical features before applying SVM. All features were quantitative, so no categorical encoding was needed.
 
-The best hyperparameters were:
+To select the best hyperparameters, we used `GridSearchCV` with five-fold cross-validation. We tuned the regularization parameter C using values of 0.1, 1, 10, and 100, and gamma using values of 0.0001, 0.001, 0.01, and 0.1. The best combination was **C = 100** and **gamma = 0.001**.
 
-- **Kernel:** RBF
-- **C:** 0.1
-- **Gamma:** 0.001
+Our final SVM model achieved the following results on the held-out test set:
 
-On the held-out test set, the model achieved:
+- **Accuracy:** 80.11%
+- **Precision:** 80.10%
+- **Recall:** 80.14%
+- **F1-score:** 80.12%
 
-- **Accuracy:** 80.03%
-- **Precision:** 80.20%
-- **Recall:** 79.76%
-- **F1-score:** 79.98%
-
-Compared with our Logistic Regression baseline, the SVM improved test accuracy by approximately 0.11 percentage points. Although this improvement is modest, the result suggests that the nonlinear decision boundaries learned by the RBF kernel provide a small predictive advantage for this dataset.
+Compared with our six-feature SVM baseline, which achieved 79.87% accuracy, the final model improved accuracy by approximately **0.24 percentage points**. Although the improvement is modest, the results suggest that adding opponent combat statistics and KDA-based features provides a small predictive improvement.
 
 ## Fairness Analysis
 
@@ -122,13 +116,13 @@ Our hypotheses were:
 
 The observed precision was:
 
-- **Blue-side precision:** 81.18%
-- **Red-side precision:** 79.06%
-- **Difference (Blue minus Red):** 2.12 percentage points
+- **Blue-side precision:** 80.82%
+- **Red-side precision:** 79.25%
+- **Difference (Blue minus Red):** 1.58 percentage points
 
-We performed a one-sided permutation test with 1,000 repetitions by randomly shuffling the Blue-side and Red-side labels while keeping the model predictions and actual outcomes fixed.
+We performed a one-sided permutation test with 10,000 repetitions by randomly shuffling the Blue-side and Red-side labels while keeping the model predictions and actual outcomes fixed.
 
-The resulting p-value was approximately 0.8791. Since this value is greater than our significance level of 0.05, we fail to reject the null hypothesis.
+The resulting p-value was approximately **0.8068**. Since this value is greater than our significance level of 0.05, we fail to reject the null hypothesis.
 
 Therefore, we do not find statistically significant evidence that our model has lower precision for Blue-side teams than for Red-side teams. Although the observed precision was higher for Blue-side teams, this difference could plausibly be due to random variation.
 
