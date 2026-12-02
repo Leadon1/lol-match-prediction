@@ -24,6 +24,7 @@ Several columns are particularly relevant to our analysis:
 - visionscore: Measures a player's contribution to vision control.
 - golddiffat20, xpdiffat20, and csdiffat20: Measure the team's gold, experience, and creep score advantages or disadvantages at 20 minutes.
 - killsat20, assistsat20, and deathsat20: Record the team's combat statistics at the 20-minute mark.
+
 We first explore differences between Bot (also known as ADC) and Jungle players to better understand their contributions to team performance. We then use team-level statistics to build machine learning models that predict match outcomes.
 
 ## Data Cleaning and Exploratory Data Analysis
