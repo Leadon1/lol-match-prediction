@@ -6,11 +6,25 @@
 
 ## Introduction
 
-League of Legends is a competitive team-based game in which five players work together to defeat the opposing team. Each player has a specific role, and understanding how these roles contribute to team success can provide insight into the factors that influence match outcomes.
+League of Legends is a competitive team-based game in which two teams of five players compete to destroy the opposing team's base. Each player has a specific role, and teams must work together using different strategies to gain an advantage.
 
-In this project, we first investigate the contributions of two important roles: Attack Damage Carry (ADC), also known as Bot, and Jungle. We examine their gameplay statistics to investigate whether their contributions to team victories differ.
+In this project, we investigate the following question: How accurately can we predict the winner of a professional League of Legends match using statistics available at the 20-minute mark? This question is interesting because it helps us understand how much information about the final outcome is already reflected in a team's early-game performance. It may also reveal which gameplay statistics are most useful for predicting success.
 
-We then explore whether a professional League of Legends team's eventual match outcome can be predicted using statistics available at the 20-minute mark. By analyzing early and middle-game performance, we aim to understand how much information about the final outcome is already reflected in a team's performance before the match ends.
+Our dataset comes from Oracle's Elixir and contains professional League of Legends match data from 2025. The original dataset contains 120,528 rows and 165 columns, covering six position categories: Top, Jungle, Middle, Bot, Support, and Team. Each category contains 20,088 observations.
+
+Several columns are particularly relevant to our analysis:
+- gameid: Identifies the match associated with each observation.
+- position: Identifies the player's position or whether the observation represents team-level statistics.
+- result: Indicates whether a team won (1) or lost (0).
+- side: Identifies whether a team played on the Blue or Red side.
+- kills, deaths, and assists: Measure a player's combat performance.
+- damagetochampions: Measures the damage dealt to opposing champions.
+- earnedgold: Measures the amount of gold earned.
+- damageshare and goldshare: Represent a player's share of their team's total damage and gold.
+- visionscore: Measures a player's contribution to vision control.
+- golddiffat20, xpdiffat20, and csdiffat20: Measure the team's gold, experience, and creep score advantages or disadvantages at 20 minutes.
+- killsat20, assistsat20, and deathsat20: Record the team's combat statistics at the 20-minute mark.
+We first explore differences between Bot (also known as ADC) and Jungle players to better understand their contributions to team performance. We then use team-level statistics to build machine learning models that predict match outcomes.
 
 ## Data Cleaning and Exploratory Data Analysis
 
