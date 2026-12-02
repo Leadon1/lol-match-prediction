@@ -29,15 +29,37 @@ We first explore differences between Bot (also known as ADC) and Jungle players 
 
 ## Data Cleaning and Exploratory Data Analysis
 
-Our dataset comes from Oracle's Elixir and contains professional League of Legends match data from 2025.
+Our dataset comes from Oracle's Elixir and contains professional League of Legends match data from 2025. The original dataset contains 120,528 rows and 165 columns, with observations for six position categories: Top, Jungle, Middle, Bot, Support, and Team.
 
-The original dataset contains 120,528 rows and 165 columns. Each match includes observations for individual player positions as well as team-level statistics. The six position categories are Top, Jungle, Middle, Bot, Support, and Team, with 20,088 observations in each category.
+### Data Cleaning
 
-For our role comparison, we focused on Bot and Jungle players. We examined statistics including kills, deaths, assists, damage dealt to champions, earned gold, damage share, gold share, and vision score.
+We first loaded the dataset using `pd.read_csv()` with `low_memory=False` to properly handle the large dataset. We then checked the number of observations in each position category. Each category contained 20,088 observations.
 
-Our exploratory analysis revealed differences between the two roles. On average, Bot players dealt more champion damage and earned more gold, while Jungle players had higher average assists and vision scores. These differences reflect the distinct responsibilities of the two positions.
+For our exploratory analysis, we focused on Bot (ADC) and Jungle players. We filtered the original DataFrame to keep only rows where `position` was either `bot` or `jng`:
 
-For our prediction task, we focused on team-level observations. We retained the match identifier, team side, match result, and statistics available at the 20-minute mark.
+```python
+cleaned_df = df[df['position'].isin(['bot', 'jng'])].copy()
+```
+
+This produced a DataFrame with 40,176 rows and 165 columns. We examined missing values in the variables relevant to our analysis, including `result`, `kills`, `deaths`, `assists`, `damagetochampions`, `earnedgold`, `damageshare`, `earnedgoldshare`, and `visionscore`. These variables contained no missing values after filtering, so we did not need to remove any observations due to missingness in these columns.
+
+Some other columns, particularly team-level statistics, were entirely missing in this player-level subset. Since these columns were not relevant to our Bot-versus-Jungle comparison, we did not use them in our exploratory analysis.
+
+The following table shows the first five rows of our cleaned DataFrame:
+
+| gameid | position | result | kills | deaths | assists | damage to champions | earned gold | vision score |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| LOLTMNT03_179647 | jng | 0 | 0 | 3 | 1 | 4,963 | 3,906 | 29 |
+| LOLTMNT03_179647 | bot | 0 | 1 | 3 | 1 | 6,898 | 5,884 | 10 |
+| LOLTMNT03_179647 | jng | 1 | 1 | 0 | 10 | 4,924 | 7,217 | 34 |
+| LOLTMNT03_179647 | bot | 1 | 8 | 0 | 3 | 14,474 | 10,109 | 21 |
+| LOLTMNT06_96134 | jng | 1 | 3 | 0 | 17 | 11,818 | 8,069 | 46 |
+
+### Univariate Analysis
+
+We examined the distributions of damage dealt to champions and gold earned by Bot and Jungle players.
+
+**Damage Distribution:** The histogram shows that Bot players generally deal more damage to champions than Jungle players. This is reflected in the higher average damage dealt by Bot players.
 
 <iframe
   src="assets/damage-distribution.html"
@@ -46,12 +68,20 @@ For our prediction task, we focused on team-level observations. We retained the 
   frameborder="0"
 ></iframe>
 
+**Gold Distribution:** The gold distribution also shows that Bot players generally earn more gold than Jungle players. This is consistent with their higher average damage and their role in dealing damage during team fights.
+
 <iframe
   src="assets/gold-distribution.html"
   width="100%"
   height="600"
   frameborder="0"
 ></iframe>
+
+### Bivariate Analysis
+
+We also examined the relationship between player statistics and match outcomes.
+
+**Damage by Position and Match Outcome:** The box plot shows that winning players generally deal more damage than losing players for both Bot and Jungle positions. This suggests that higher damage output is associated with winning matches, although damage alone does not determine the outcome.
 
 <iframe
   src="assets/damage-by-outcome.html"
@@ -60,12 +90,27 @@ For our prediction task, we focused on team-level observations. We retained the 
   frameborder="0"
 ></iframe>
 
+**Gold Earned vs. Damage Dealt:** The scatter plot shows a positive relationship between gold earned and damage dealt. Players who earn more gold generally deal more damage, and Bot players tend to occupy higher ranges of both statistics than Jungle players.
+
 <iframe
   src="assets/gold-vs-damage.html"
   width="100%"
   height="600"
   frameborder="0"
 ></iframe>
+
+### Interesting Aggregates
+
+We created a pivot table to compare average player statistics across positions and match outcomes. The table below shows the average assists, damage share, gold share, kills, and vision score for winning and losing Bot and Jungle players.
+
+| Position | Result | Average assists | Damage share | Gold share | Average kills | Vision score |
+|---|---|---:|---:|---:|---:|---:|
+| Bot | Loss | 3.92 | 26.61% | 25.85% | 3.03 | 30.68 |
+| Bot | Win | 8.28 | 27.39% | 25.58% | 6.84 | 34.22 |
+| Jungle | Loss | 5.15 | 16.30% | 19.43% | 2.27 | 42.13 |
+| Jungle | Win | 11.04 | 17.08% | 19.88% | 4.58 | 46.34 |
+
+The table shows that winning players generally have more kills and assists than losing players in both positions. Bot players have a higher average damage share and gold share, while Jungle players have higher vision scores. These differences reflect the different responsibilities of the two roles and help explain how each contributes to team performance.
 
 ## Assessment of Missingness
 
