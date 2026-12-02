@@ -114,16 +114,39 @@ The table shows that winning players generally have more kills and assists than 
 
 ## Assessment of Missingness
 
-We investigated missing values in the `firstbloodassist` column.
+### NMAR Analysis
 
-Among Blue-side Bot observations, 820 out of 10,044 values were missing, representing approximately 8.16%.
+One column that could potentially be Not Missing At Random (NMAR) is `goldat25`, which records a player's gold at the 25-minute mark. One possible explanation is that the likelihood of recording this value could depend on the actual gold amount. For example, unusually low gold values might be less likely to be recorded. If the probability of a value being missing depends on the unobserved gold amount itself, this would be an NMAR mechanism.
 
-We examined whether missingness was associated with match result using a permutation test. The resulting p-value was approximately 0.971. Since this p-value is large, we found insufficient evidence that missingness in this column was associated with match result.
+However, we cannot establish that `goldat25` is NMAR using the dataset alone. Its missingness could instead be related to how match information was collected and recorded. Additional information about the data collection process, such as whether certain gold values or match statistics were more likely to be omitted, could help explain the missingness and potentially make it MAR.
 
-However, missingness was strongly associated with the `datacompleteness` column. The total variation distance between the missingness distributions across completeness categories was 1, with a permutation p-value of approximately 0.001.
+### Missingness Dependency
 
-These findings suggest that missingness in `firstbloodassist` is related to data completeness. In particular, incomplete match records may explain why some observations lack this information.
+We investigated whether the missingness of `firstbloodassist` was associated with other variables in the dataset. We focused on Blue-side Bot observations, giving us 10,044 observations. Of these, 820 values were missing, representing approximately **8.16%**.
 
+We used permutation tests with Total Variation Distance (TVD) to examine whether missingness was associated with `datacompleteness` and `result`. We used a significance level of 0.05 and 1,000 permutations.
+
+**Relationship with Data Completeness**
+
+First, we tested whether the missingness of `firstbloodassist` was associated with `datacompleteness`.
+
+- **Null Hypothesis:** The missingness of `firstbloodassist` is independent of `datacompleteness`.
+- **Alternative Hypothesis:** The missingness of `firstbloodassist` is associated with `datacompleteness`.
+
+The observed TVD was **1.00**, with a p-value of **0.000999**. Since the p-value is below 0.05, we reject the null hypothesis. We found a strong association: `firstbloodassist` was never missing in complete records, but it was always missing in partial records.
+
+This suggests that the missingness of `firstbloodassist` is strongly related to the completeness of the match data.
+
+**Relationship with Match Result**
+
+Next, we tested whether the missingness of `firstbloodassist` was associated with `result`, which indicates whether a team won or lost.
+
+- **Null Hypothesis:** The missingness of `firstbloodassist` is independent of match result.
+- **Alternative Hypothesis:** The missingness of `firstbloodassist` is associated with match result.
+
+The observed TVD was approximately **0.00125**, with a p-value of **0.971**. Since the p-value is much greater than 0.05, we fail to reject the null hypothesis. We did not find sufficient evidence that missingness in `firstbloodassist` is associated with whether a team won or lost.
+
+Overall, our analysis suggests that missingness in `firstbloodassist` is strongly associated with data completeness, but not with match result. This indicates that incomplete match records, rather than whether a team won or lost, are related to the missing values.
 <iframe
   src="assets/missingness-permutation.html"
   width="100%"
