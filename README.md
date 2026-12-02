@@ -24,6 +24,34 @@ Our exploratory analysis revealed differences between the two roles. On average,
 
 For our prediction task, we focused on team-level observations. We retained the match identifier, team side, match result, and statistics available at the 20-minute mark.
 
+<iframe
+  src="assets/damage-distribution.html"
+  width="100%"
+  height="600"
+  frameborder="0"
+></iframe>
+
+<iframe
+  src="assets/gold-distribution.html"
+  width="100%"
+  height="600"
+  frameborder="0"
+></iframe>
+
+<iframe
+  src="assets/damage-by-outcome.html"
+  width="100%"
+  height="600"
+  frameborder="0"
+></iframe>
+
+<iframe
+  src="assets/gold-vs-damage.html"
+  width="100%"
+  height="600"
+  frameborder="0"
+></iframe>
+
 ## Assessment of Missingness
 
 We investigated missing values in the `firstbloodassist` column.
@@ -35,6 +63,13 @@ We examined whether missingness was associated with match result using a permuta
 However, missingness was strongly associated with the `datacompleteness` column. The total variation distance between the missingness distributions across completeness categories was 1, with a permutation p-value of approximately 0.001.
 
 These findings suggest that missingness in `firstbloodassist` is related to data completeness. In particular, incomplete match records may explain why some observations lack this information.
+
+<iframe
+  src="assets/missingness-permutation.html"
+  width="100%"
+  height="600"
+  frameborder="0"
+></iframe>
 
 ## Hypothesis Testing
 
