@@ -217,22 +217,33 @@ We believe this is a reasonably strong baseline because the model correctly pred
 
 ## Final Model
 
-Our final model uses a Support Vector Machine (SVM) with an RBF kernel. We selected SVM because its RBF kernel can capture nonlinear relationships between gameplay statistics and match outcomes.
+For our final model, we used an SVM classifier with an RBF kernel, building on the baseline model. We kept the six original features and added three opponent-related features: `opp_killsat20`, `opp_assistsat20`, and `opp_deathsat20`.
 
-We used nine original features from the 20-minute data: gold difference, XP difference, CS difference, kills, assists, deaths, opponent kills, opponent assists, and opponent deaths. We also engineered three additional features: team KDA, opponent KDA, and KDA advantage. These features measure each team's kill-and-assist performance relative to deaths and compare the two teams' performance. This gave us 12 features in total.
+We also created three new features:
 
-We implemented feature engineering, standardization, and model training within a single scikit-learn Pipeline. `StandardScaler` was used to standardize the numerical features before applying SVM. All features were quantitative, so no categorical encoding was needed.
+- `team_kda_at20`: The team's kills and assists divided by its deaths.
+- `opp_kda_at20`: The opponent's kills and assists divided by its deaths.
+- `kda_advantage_at20`: The difference between the team's KDA and the opponent's KDA.
 
-To select the best hyperparameters, we used `GridSearchCV` with five-fold cross-validation. We tuned the regularization parameter C using values of 0.1, 1, 10, and 100, and gamma using values of 0.0001, 0.001, 0.01, and 0.1. The best combination was **C = 100** and **gamma = 0.001**.
+These features help the model compare each team's combat performance with its opponent instead of only looking at each team's statistics separately. When calculating KDA, we used a minimum denominator of 1 to avoid division by zero.
 
-Our final SVM model achieved the following results on the held-out test set:
+This gave us **12 quantitative features**, with no ordinal or nominal features. We used a Pipeline with feature engineering, `StandardScaler`, and an SVM classifier. We tuned the model using `GridSearchCV`, testing different values of `C` and `gamma`.
+
+The best hyperparameters were:
+
+- `C = 100`
+- `gamma = 0.001`
+
+The final model achieved the following results on the held-out test set:
 
 - **Accuracy:** 80.11%
 - **Precision:** 80.10%
 - **Recall:** 80.14%
 - **F1-score:** 80.12%
 
-Compared with our six-feature SVM baseline, which achieved 79.87% accuracy, the final model improved accuracy by approximately **0.24 percentage points**. Although the improvement is modest, the results suggest that adding opponent combat statistics and KDA-based features provides a small predictive improvement.
+Compared with the baseline accuracy of 79.87%, the final model improved accuracy by approximately **0.24 percentage points**. This is a small improvement, but it suggests that adding opponent statistics and KDA-based features provides some additional predictive information.
+
+One limitation is that the final model used regular five-fold cross-validation for hyperparameter tuning, while the baseline used grouped five-fold cross-validation. This means the cross-validation results are not directly comparable because teams from the same match could appear in different folds during final-model tuning. However, both models were evaluated using a held-out test set split by game ID.
 
 ## Fairness Analysis
 
