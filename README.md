@@ -253,9 +253,9 @@ One limitation is that the final model used regular five-fold cross-validation f
 
 We investigated whether our final model performs differently for Blue-side and Red-side teams.
 
-We selected precision as our evaluation metric. Precision measures the proportion of teams predicted to win that actually won.
+We selected precision as our evaluation metric. Precision measures the proportion of teams predicted to win that actually won. We chose this metric to compare how reliable the model's win predictions are for each side.
 
-Our hypotheses were:
+Our groups were Blue-side teams and Red-side teams. Our hypotheses were:
 
 - **Null Hypothesis:** The model has approximately equal precision for Blue-side and Red-side teams, and any observed difference is due to random chance.
 - **Alternative Hypothesis:** The model has lower precision for Blue-side teams than for Red-side teams.
@@ -264,11 +264,16 @@ The observed precision was:
 
 - **Blue-side precision:** 80.82%
 - **Red-side precision:** 79.25%
-- **Difference (Blue minus Red):** 1.58 percentage points
 
-We performed a one-sided permutation test with 10,000 repetitions by randomly shuffling the Blue-side and Red-side labels while keeping the model predictions and actual outcomes fixed.
+Our test statistic was the difference in precision:
 
-The resulting p-value was approximately **0.8068**. Since this value is greater than our significance level of 0.05, we fail to reject the null hypothesis.
+**Test Statistic = Blue-side Precision - Red-side Precision**
+
+The observed difference was approximately **1.58 percentage points**.
+
+We performed a one-sided permutation test with 10,000 repetitions by randomly shuffling the Blue-side and Red-side labels while keeping the model predictions and actual outcomes fixed. We used a significance level of 0.05.
+
+The resulting p-value was approximately **0.8068**. Since this value is greater than 0.05, we fail to reject the null hypothesis.
 
 Therefore, we do not find statistically significant evidence that our model has lower precision for Blue-side teams than for Red-side teams. Although the observed precision was higher for Blue-side teams, this difference could plausibly be due to random variation.
 
