@@ -227,9 +227,11 @@ We also created three new features:
 - `opp_kda_at20`: The opponent's kills and assists divided by its deaths.
 - `kda_advantage_at20`: The difference between the team's KDA and the opponent's KDA.
 
-These features help the model compare each team's combat performance with its opponent instead of only looking at each team's statistics separately. When calculating KDA, we used a minimum denominator of 1 to avoid division by zero.
+We chose these features because kills, assists, and deaths reflect how teams perform during fights. A team that participates in more kills while avoiding deaths may have an advantage over its opponent. Comparing the two teams' KDA values helps represent this advantage more directly than looking at either team's statistics alone. When calculating KDA, we used a minimum denominator of 1 to avoid division by zero.
 
-This gave us **12 quantitative features**, with no ordinal or nominal features. We used a Pipeline with feature engineering, `StandardScaler`, and an SVM classifier. We tuned the model using `GridSearchCV`, testing different values of `C` and `gamma`.
+This gave us 12 quantitative features, with no ordinal or nominal features. We implemented feature engineering, standardization, and model training within a single scikit-learn Pipeline. We used `StandardScaler` to standardize the numerical features before applying the SVM.
+
+To select the best hyperparameters, we used `GridSearchCV` with five-fold cross-validation. We tested different values of `C` (0.1, 1, 10, and 100) and `gamma` (0.0001, 0.001, 0.01, and 0.1). These parameters control the model's regularization and the influence of individual training observations.
 
 The best hyperparameters were:
 
@@ -243,9 +245,9 @@ The final model achieved the following results on the held-out test set:
 - **Recall:** 80.14%
 - **F1-score:** 80.12%
 
-Compared with the baseline accuracy of 79.87%, the final model improved accuracy by approximately **0.24 percentage points**. This is a small improvement, but it suggests that adding opponent statistics and KDA-based features provides some additional predictive information.
+Compared with our baseline model's accuracy of 79.87%, the final model improved accuracy by approximately 0.24 percentage points. Although the improvement is modest, the added opponent statistics and KDA-based features provide another way to represent each team's combat performance relative to its opponent.
 
-One limitation is that the final model used regular five-fold cross-validation for hyperparameter tuning, while the baseline used grouped five-fold cross-validation. This means the cross-validation results are not directly comparable because teams from the same match could appear in different folds during final-model tuning. However, both models were evaluated using a held-out test set split by game ID.
+One limitation is that the final model used regular five-fold cross-validation for hyperparameter tuning, while the baseline used grouped five-fold cross-validation. This means teams from the same match could appear in different folds during final-model tuning. However, both models were evaluated using a held-out test set split by game ID.
 
 ## Fairness Analysis
 
