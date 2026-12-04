@@ -181,13 +181,15 @@ We framed our prediction task as a binary classification problem.
 
 Our goal is to predict whether a professional League of Legends team will eventually win or lose using information available at the 20-minute mark.
 
-The target variable is `result`, where 1 represents a win and 0 represents a loss.
+The target variable is `result`, where 1 represents a win and 0 represents a loss. We chose this variable because the main goal of our project is to predict the final outcome of a match.
 
 We selected team-level statistics available at 20 minutes, including gold, experience, creep score, their corresponding differences against the opposing team, and kills, assists, and deaths.
 
 To prevent data leakage, we excluded statistics that would only become available after the 20-minute prediction point or after the match had ended.
 
-We split the dataset into training and testing sets using match IDs as groups. This ensures that the two teams from the same match cannot appear in both the training and testing sets, preventing information from the same match from leaking between the two sets.
+We split the dataset into training and testing sets using match IDs as groups. This ensures that the two teams from the same match cannot appear in both sets, preventing information from the same match from leaking between the two sets.
+
+We used accuracy as our primary evaluation metric because it measures the proportion of predictions that correctly identify the match outcome. Since our task is a binary classification problem with win and loss as the two possible outcomes, accuracy provides a straightforward way to evaluate how often our model makes correct predictions. We also report precision, recall, and F1-score to provide a more complete evaluation of model performance.
 
 ## Baseline Model
 
