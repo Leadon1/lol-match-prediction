@@ -191,9 +191,18 @@ We split the dataset into training and testing sets using match IDs as groups. T
 
 ## Baseline Model
 
-Our baseline model is a Support Vector Machine (SVM) classifier with an RBF kernel.
+Our baseline model is a Support Vector Machine (SVM) classifier with an RBF kernel. We chose this model as a starting point to evaluate how well 20-minute gameplay statistics can predict the final match outcome.
 
-We used six quantitative features available at the 20-minute mark: gold difference, XP difference, CS difference, kills, assists, and deaths. We standardized the features using `StandardScaler` within a scikit-learn Pipeline.
+We used six quantitative features available at the 20-minute mark:
+
+- `golddiffat20`: Gold difference between the two teams.
+- `xpdiffat20`: Experience difference between the two teams.
+- `csdiffat20`: Creep score difference between the two teams.
+- `killsat20`: Number of kills.
+- `assistsat20`: Number of assists.
+- `deathsat20`: Number of deaths.
+
+All six features are quantitative. We used **6 quantitative features, 0 ordinal features, and 0 nominal features**. Since all features were numerical, no categorical encoding was necessary. We standardized the features using `StandardScaler` within a scikit-learn Pipeline before training the SVM.
 
 We used an 80/20 grouped train/test split based on game IDs to prevent the two teams from the same match from appearing in both sets. We also used grouped five-fold cross-validation to tune the SVM's hyperparameters.
 
@@ -204,7 +213,7 @@ The baseline model achieved the following results on the held-out test set:
 - **Recall:** 79.65%
 - **F1-score:** 79.83%
 
-These results show that a relatively small set of economic and combat statistics can provide useful information for predicting match outcomes at the 20-minute mark.
+We believe this is a reasonably strong baseline because the model correctly predicts approximately 80% of match outcomes using only six features. This is substantially better than a simple 50% guessing baseline for a balanced win/loss classification task. However, there is still room for improvement, which motivates our final model.
 
 ## Final Model
 
