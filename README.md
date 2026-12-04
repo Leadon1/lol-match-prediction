@@ -156,18 +156,22 @@ Overall, our analysis suggests that missingness in `firstbloodassist` is strongl
 
 ## Hypothesis Testing
 
-We investigated whether Bot and Jungle players differ in their contributions to team victories, using damage share as our comparison metric.
+We investigated whether Bot and Jungle players differ in how their damage contributions are associated with winning matches. We used `damageshare` as our comparison metric, which measures the proportion of a team's total damage dealt by a player.
 
-Specifically, we compared the difference between winning and losing teams' damage-share advantages for the two roles.
+We chose damage share instead of raw damage because Bot and Jungle players have different responsibilities and typically deal different amounts of damage. Using damage share allows us to compare their contributions relative to their own teams rather than simply comparing total damage.
 
 Our hypotheses were:
 
 - **Null Hypothesis:** The difference in damage-share advantage between winning and losing teams is approximately the same for Bot and Jungle players.
 - **Alternative Hypothesis:** The difference in damage-share advantage between winning and losing teams differs between Bot and Jungle players.
 
-We used a permutation test to evaluate the observed difference. The observed statistic was approximately -0.0000245, with a p-value of approximately 0.9857.
+We used a permutation test to evaluate these hypotheses. Our test statistic compared the difference in average damage share between winning and losing players for Bot with the corresponding difference for Jungle. In other words, we measured how much the winning-versus-losing damage-share difference varied between the two positions.
 
-Since the p-value is much larger than our significance level of 0.05, we fail to reject the null hypothesis. We do not find sufficient statistical evidence that Bot and Jungle differ in their winning-versus-losing damage-share advantage.
+We chose this statistic because it directly measures the difference we wanted to investigate. We used a significance level of **0.05**, meaning we would reject the null hypothesis if the observed result was sufficiently unlikely under the assumption that the null hypothesis was true.
+
+The observed test statistic was approximately **-0.0000245**, with a p-value of approximately **0.9857**.
+
+Since the p-value is much larger than 0.05, we fail to reject the null hypothesis. We do not find sufficient statistical evidence that Bot and Jungle players differ in their winning-versus-losing damage-share advantage.
 
 This does not prove that the two roles contribute identically to team success. Rather, our analysis did not identify a statistically significant difference using this particular metric.
 
